@@ -31,6 +31,14 @@
   .btns button { flex:1; padding:18px; font-size:24px; border:none; border-radius:14px; color:#fff; font-weight:700; }
   .yes { background:var(--green); } .again { background:#6b4a35; }
   .small { font-size:17px; color:#6b4a35; }
+  .chips2 { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .choice { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+  .choice button { padding:18px 10px; font-size:22px; border:none; border-radius:14px; background:#6b4a35; color:#fff; font-weight:700; }
+  .choice button.yes { background:var(--green); } .choice button.no { background:var(--red); }
+  .keypad { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .keypad button { padding:16px; font-size:28px; border-radius:12px; border:1px solid #c9a98f; background:#fff; }
+  .amt { font-size:34px; text-align:center; margin-top:10px; min-height:1.2em; }
+  .log li { margin:6px 0; font-size:20px; }
   details { margin-top:18px; } summary { font-size:20px; font-weight:700; cursor:pointer; }
   ol li { margin:6px 0; } ol li.done { color:var(--green); } ol li.wrong { color:var(--red); }
   .row { display:flex; gap:10px; align-items:center; margin:8px 0; flex-wrap:wrap; }
@@ -39,37 +47,37 @@
 </style>
 </head>
 <body>
-<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v2</span></header>
+<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v3</span></header>
 <div class="wrap">
   <div class="chips" id="chips"></div>
 
   <button id="mic" aria-label="बोलिए">🎤<br>बोलिए</button>
-  <div class="hint" id="hint">बटन दबाइए, फिर बोलिए। जैसे: "रमेश को 450 का सामान उधार दिया"</div>
+  <div class="hint" id="hint">बटन दबाइए और आराम से बोलिए - टूटा-फूटा भी चलेगा। जैसे: "रामू... आटा... 500... नगद"</div>
 
   <div class="card" id="result" hidden>
     <div class="small">फ़ोन ने सुना:</div>
     <div class="heard" id="heard"></div>
-    <div id="tags"></div>
+    <div class="chips2" id="tags"></div>
     <div class="say" id="say"></div>
-    <div class="ask" id="ask"></div>
-    <div class="btns" id="confirmBtns" hidden>
-      <button class="yes" id="btnYes">✓ सही है</button>
-      <button class="again" id="btnAgain">↺ दोबारा बोलो</button>
-    </div>
+    <div class="choice" id="choices"></div>
+    <div id="pad" hidden><div class="amt" id="amt"></div><div class="keypad" id="keys"></div></div>
     <div class="small" id="alts"></div>
   </div>
 
-  <details open>
-    <summary>टेस्ट के वाक्य (नकली नाम) - एक-एक करके बोलिए</summary>
-    <p class="small">हर वाक्य बोलने के बाद "✓ सही है" (फ़ोन ने ठीक समझा) या "↺ दोबारा बोलो" दबाइए। कुछ भी असली हिसाब में नहीं जाता।</p>
-    <ol id="script"></ol>
+  <div class="card">
+    <b>आज लिखी गई एंट्री (टेस्ट)</b>
+    <ol class="log" id="log"></ol>
+  </div>
+
+  <details>
+    <summary>टेस्ट कैसे करें</summary>
+    <p class="small">जैसे आप ग्राहक से बात करते हैं वैसे टूटे-फूटे शब्दों में बोलिए - जैसे "रामू... आटा... पांच सौ... नगद"। ऐप जो समझा वो दोहराएगा, जो बचा है वही पूछेगा। "हाँ" बोलने पर ही लिखेगा। "छोड़ो" बोलने पर कुछ नहीं लिखेगा। नकली नाम ही बोलिए।</p>
   </details>
 
   <details>
     <summary>सेटिंग और जाँच</summary>
     <div class="row"><button class="tool" id="ttsTest">🔊 आवाज़ सुनो</button>
       <label>बोलने की रफ़्तार <input type="range" id="rate" min="0.6" max="1.2" step="0.1" value="0.85"></label></div>
-    <div class="row"><label><input type="checkbox" id="voiceConfirm" checked> "हाँ / ना" बोलकर पक्का करना</label></div>
     <div class="row"><label><input type="checkbox" id="local"> बिना इंटरनेट वाली हिंदी पहचान (अगर फ़ोन में हो)</label>
       <button class="tool" id="installLocal" hidden>हिंदी डाउनलोड करो</button></div>
     <div class="small" id="diag"></div>
@@ -82,74 +90,50 @@
   </details>
 </div>
 
-<script src="parser.js?v=2"></script>
+<script src="parser.js?v=3"></script>
+<script src="dialog.js?v=3"></script>
 <script>
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const synth = window.speechSynthesis;
-  const SCRIPT = [
-    'रामू ने 500 रुपये दिया है आटा बेचा है उससे नगद',
-    'रमेश को 450 का सामान उधार दिया',
-    'रमेश ने 200 रुपये दिए',
-    'आज कुल 5000 की बिक्री हुई',
-    '200 फोनपे से बिका',
-    'गुप्ता एजेंसी से 8000 का माल आया 5000 दिया 3000 बाकी',
-    'गुप्ता एजेंसी को 3000 दिया',
-    'बिजली बिल 1200',
-    'घर के लिए 500 निकाला',
-    'बच्चों की फीस 2 हजार दिया',
-    'दो शहद घर ले गया 240 का',
-    'साढ़े तीन सौ का बिका',
-    'सोहन ने ढाई सौ फोनपे से दिया',
-    'कल सुबह 10 बजे गुप्ता एजेंसी को 3000 देना है',
-    'पिछला गलत था हटा दो',
-    'UPI से 200 आया',
-  ];
   const store = {
-    get: () => { try { return JSON.parse(localStorage.getItem('khataP0') || '[]'); } catch { return []; } },
-    add: r => { const a = store.get(); a.push(r); localStorage.setItem('khataP0', JSON.stringify(a)); },
-    clear: () => localStorage.removeItem('khataP0'),
+    get: k => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } },
+    add: (k, r) => { const a = store.get(k); a.push(r); localStorage.setItem(k, JSON.stringify(a)); },
+    clear: () => { localStorage.removeItem('khataP0conv'); localStorage.removeItem('khataP0saved'); },
   };
-  let current = 0, last = null, hindiVoice = null, busy = false;
+  let hindiVoice = null, state = null, conv = null, busy = false, silent = 0, stopFlag = false;
 
-  // ---------- capability checks ----------
   function chip(text, cls) { const s = document.createElement('span'); s.className = 'chip ' + cls; s.textContent = text; $('chips').appendChild(s); }
   function refreshChips() {
     $('chips').innerHTML = '';
     chip(SR ? 'सुनना: हाँ' : 'सुनना: नहीं', SR ? 'ok' : 'no');
-    chip(hindiVoice ? 'हिंदी आवाज़: हाँ' : (synth ? 'हिंदी आवाज़: नहीं मिली' : 'बोलना: नहीं'), hindiVoice ? 'ok' : 'no');
+    chip(hindiVoice ? 'हिंदी आवाज़: हाँ' : 'हिंदी आवाज़: नहीं मिली', hindiVoice ? 'ok' : 'no');
     chip(navigator.onLine ? 'इंटरनेट: चालू' : 'इंटरनेट: बंद', navigator.onLine ? 'ok' : 'maybe');
-    chip(window.matchMedia('(display-mode: standalone)').matches ? 'ऐप की तरह खुला' : 'ब्राउज़र में खुला', 'maybe');
   }
   function pickVoice() {
     if (!synth) return;
     const vs = synth.getVoices();
     hindiVoice = vs.find(v => /hi[-_]IN/i.test(v.lang)) || vs.find(v => /^hi/i.test(v.lang)) || null;
-    $('diag').textContent = `आवाज़ें: ${vs.length}, हिंदी: ${hindiVoice ? hindiVoice.name : 'नहीं'}. ब्राउज़र: ${navigator.userAgent}`;
+    $('diag').textContent = `आवाज़ें: ${vs.length}, हिंदी: ${hindiVoice ? hindiVoice.name : 'नहीं'}. ${navigator.userAgent}`;
     refreshChips();
   }
   if (synth) { pickVoice(); synth.onvoiceschanged = pickVoice; }
   addEventListener('online', refreshChips); addEventListener('offline', refreshChips);
 
-  async function checkLocal() {
+  (async () => {
     try {
       if (SR && typeof SR.available === 'function') {
         const st = await SR.available({ langs: ['hi-IN'], processLocally: true });
         $('diag').textContent += ` | बिना इंटरनेट हिंदी: ${st}`;
         if (st === 'downloadable' && typeof SR.install === 'function') $('installLocal').hidden = false;
-        if (st === 'unavailable') { $('local').disabled = true; }
-      } else { $('local').disabled = true; $('diag').textContent += ' | बिना इंटरनेट हिंदी: यह ब्राउज़र नहीं बताता'; }
-    } catch (e) { $('local').disabled = true; $('diag').textContent += ' | बिना इंटरनेट जाँच: ' + e.message; }
-  }
-  $('installLocal').onclick = async () => {
-    try { const ok = await SR.install({ langs: ['hi-IN'], processLocally: true }); $('installLocal').textContent = ok ? 'डाउनलोड हो गया' : 'डाउनलोड नहीं हुआ'; }
-    catch (e) { $('installLocal').textContent = 'गड़बड़: ' + e.message; }
-  };
-  checkLocal();
+        if (st === 'unavailable') $('local').disabled = true;
+      } else $('local').disabled = true;
+    } catch { $('local').disabled = true; }
+  })();
+  $('installLocal').onclick = async () => { try { const ok = await SR.install({ langs: ['hi-IN'], processLocally: true }); $('installLocal').textContent = ok ? 'डाउनलोड हो गया' : 'डाउनलोड नहीं हुआ'; } catch (e) { $('installLocal').textContent = 'गड़बड़: ' + e.message; } };
 
-  // ---------- speak (mic is always closed while speaking) ----------
   function speak(text) {
     return new Promise(res => {
       if (!synth || !text) return res();
@@ -162,109 +146,126 @@
     });
   }
 
-  // ---------- listen ----------
-  function listen({ short = false } = {}) {
-    return new Promise((resolve) => {
+  function listen() {
+    return new Promise(resolve => {
       if (!SR) return resolve({ error: 'no-sr' });
       const r = new SR();
-      r.lang = 'hi-IN'; r.interimResults = !short; r.maxAlternatives = 3; r.continuous = false;
+      r.lang = 'hi-IN'; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
       if ($('local').checked && !$('local').disabled) { try { r.processLocally = true; } catch {} }
-      let finalAlts = null, timer = null;
+      let alts = null;
       r.onresult = e => {
         const res = e.results[e.results.length - 1];
-        if (!short) $('heard').textContent = res[0].transcript;
-        if (res.isFinal) finalAlts = Array.from(res).map(x => ({ t: x.transcript, c: x.confidence }));
+        $('heard').textContent = res[0].transcript;
+        if (res.isFinal) alts = Array.from(res).map(x => ({ t: x.transcript, c: x.confidence }));
       };
-      r.onerror = e => { clearTimeout(timer); resolve({ error: e.error }); };
-      r.onend = () => { clearTimeout(timer); resolve(finalAlts ? { alts: finalAlts } : { error: 'no-speech' }); };
-      if (short) timer = setTimeout(() => { try { r.stop(); } catch {} }, 4000);
+      r.onerror = e => resolve({ error: e.error });
+      r.onend = () => resolve(alts ? { alts } : { error: 'no-speech' });
       try { r.start(); } catch (e) { resolve({ error: e.message }); }
     });
   }
-
   const ERR = {
-    'not-allowed': 'माइक की इजाज़त नहीं मिली। ब्राउज़र में माइक "Allow" कीजिए।',
-    'network': 'आवाज़ पहचानने के लिए इंटरनेट चाहिए। इंटरनेट चालू करके फिर बोलिए।',
-    'no-speech': 'कुछ सुनाई नहीं दिया। बटन दबाकर फिर से बोलिए।',
+    'not-allowed': 'माइक की इजाज़त नहीं मिली। ब्राउज़र में माइक Allow कीजिए।',
+    'network': 'आवाज़ पहचानने के लिए इंटरनेट चाहिए।',
     'no-sr': 'इस ब्राउज़र में आवाज़ पहचान नहीं है। Chrome में खोलिए।',
     'language-not-supported': 'इस फ़ोन में हिंदी पहचान नहीं मिली।',
   };
 
-  function show(p, alts) {
-    $('result').hidden = false;
-    $('heard').textContent = alts[0].t;
+  function showDraft(d) {
     $('tags').innerHTML = '';
     const tag = (t, c = '') => { const s = document.createElement('span'); s.className = 'kind ' + c; s.textContent = t; $('tags').appendChild(s); };
-    if (p.kind) tag(p.kind);
-    if (p.scope) tag(p.scope === 'घर' ? '🏠 घर' : '🏪 दुकान', 'scope-' + p.scope);
-    if (p.amountPaise != null) tag('₹ ' + (p.amountPaise / 100).toLocaleString('hi-IN'));
-    if (p.party) tag('👤 ' + p.party);
-    if (p.kind && p.mode && p.kind !== 'याद दिलाना') tag(p.mode);
-    $('say').textContent = p.say || ''; $('ask').textContent = p.ask || '';
-    $('alts').textContent = alts.length > 1 ? 'दूसरे अंदाज़े: ' + alts.slice(1).map(a => a.t).join(' | ') : '';
-    $('confirmBtns').hidden = false;
+    if (!d) return;
+    if (d.kind) tag(d.kind.replace('?', ' ?'));
+    if (d.amount != null) tag('₹ ' + (d.amount / 100).toLocaleString('hi-IN'));
+    if (d.party) tag('👤 ' + d.party);
+    if (d.item) tag(d.item);
+    if (d.mode) tag(d.mode);
+    if (d.scope) tag(d.scope === 'घर' ? '🏠 घर' : '🏪 दुकान', 'scope-' + d.scope);
   }
 
-  function record(outcome) {
-    if (!last) return;
-    store.add({ at: new Date().toISOString(), expected: SCRIPT[current] ?? null, heard: last.alts[0].t, conf: last.alts[0].c,
-      kind: last.p.kind, amount: last.p.amountPaise, party: last.p.party, scope: last.p.scope, mode: last.p.mode, asked: !!last.p.ask,
-      outcome, online: navigator.onLine, local: $('local').checked });
-    const li = $('script').children[current];
-    if (li) li.className = outcome === 'सही' ? 'done' : 'wrong';
-    if (outcome === 'सही' && current < SCRIPT.length - 1) current++;
-    markCurrent(); renderReport(); last = null;
-    $('confirmBtns').hidden = true;
+  function showChoices(list) {
+    $('choices').innerHTML = '';
+    (list || []).forEach(label => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      if (/^हाँ/.test(label)) b.className = 'yes'; if (label === 'नहीं') b.className = 'no';
+      b.onclick = () => { stopFlag = true; try { synth.cancel(); } catch {} handle(KhataDialog.tap(state, label), label); };
+      $('choices').appendChild(b);
+    });
   }
 
-  async function run() {
-    if (busy) return; busy = true;
-    $('mic').classList.add('listening'); $('hint').textContent = 'सुन रहा हूँ... बोलिए';
-    $('heard').textContent = ''; $('say').textContent = ''; $('ask').textContent = '';
-    synth && synth.cancel();
-    const r = await listen();
-    $('mic').classList.remove('listening');
-    if (r.error) { $('hint').textContent = ERR[r.error] || ('गड़बड़: ' + r.error); await speak(ERR[r.error] || ''); busy = false; return; }
-    const p = KhataParser.parse(r.alts[0].t);
-    last = { p, alts: r.alts };
-    show(p, r.alts);
-    $('hint').textContent = 'बटन दबाइए, फिर बोलिए।';
-    await speak(p.ask || p.say);
-    if (!p.ask && $('voiceConfirm').checked && last) {
-      $('hint').textContent = '"हाँ" या "ना" बोलिए...';
-      $('mic').classList.add('listening');
-      const c = await listen({ short: true });
-      $('mic').classList.remove('listening');
-      const said = c.alts ? c.alts.map(a => a.t).join(' ') : '';
-      if (/हाँ|हां|हा\b|सही|ठीक|बिल्कुल|हम्म|yes|haan/i.test(said) && !/नहीं|ना\b|गलत/.test(said)) { await speak('ठीक है, लिख लिया।'); record('सही'); }
-      else if (/नहीं|ना\b|गलत|no/i.test(said)) { await speak('ठीक है, नहीं लिखा। फिर से बोलिए।'); record('गलत'); }
-      else { $('hint').textContent = 'जवाब नहीं मिला - कुछ नहीं लिखा। बटन से चुनिए।'; }
+  let typed = '';
+  function showPad(on) {
+    $('pad').hidden = !on; typed = ''; $('amt').textContent = '';
+    if (!on) return;
+    $('keys').innerHTML = '';
+    ['1','2','3','4','5','6','7','8','9','मिटाओ','0','ठीक'].forEach(k => {
+      const b = document.createElement('button'); b.textContent = k;
+      b.onclick = () => {
+        if (k === 'मिटाओ') typed = typed.slice(0, -1);
+        else if (k === 'ठीक') { if (typed) { stopFlag = true; handle(KhataDialog.step(state, [{ t: typed, c: 1 }]), typed); } return; }
+        else typed += k;
+        $('amt').textContent = typed ? '₹ ' + typed : '';
+      };
+      $('keys').appendChild(b);
+    });
+  }
+
+  async function handle(out, heardText) {
+    $('result').hidden = false;
+    if (heardText) $('heard').textContent = heardText;
+    conv.turns.push({ heard: heardText, say: out.say });
+    state = out.state;
+    showDraft(state ? state.draft : out.saved);
+    $('say').textContent = out.say;
+    showChoices(out.choices);
+    showPad(!!out.keypad);
+    if (out.saved || out.cancelled) {
+      conv.outcome = out.saved ? 'लिखा' : 'छोड़ा';
+      if (out.saved) { store.add('khataP0saved', { at: new Date().toISOString(), ...out.saved }); }
+      store.add('khataP0conv', conv); conv = null; renderLog(); renderReport();
     }
-    busy = false;
+    await speak(out.say);
+    if (out.listen && !stopFlag) await turn();
   }
 
-  $('mic').onclick = run;
-  $('btnYes').onclick = () => record('सही');
-  $('btnAgain').onclick = () => { record('गलत'); run(); };
+  async function turn() {
+    if (busy) return; busy = true; stopFlag = false;
+    $('mic').classList.add('listening'); $('hint').textContent = 'सुन रहा हूँ... बोलिए';
+    const r = await listen();
+    $('mic').classList.remove('listening'); busy = false;
+    $('hint').textContent = 'बटन दबाइए, फिर बोलिए।';
+    if (r.error === 'no-speech') {
+      silent++;
+      if (silent >= 2) { $('hint').textContent = 'जब तैयार हों, बटन दबाकर बोलिए।'; silent = 0; return; }
+      await speak('मैं सुन रहा हूँ, बोलिए।'); return turn();
+    }
+    if (r.error) { const m = ERR[r.error] || ('गड़बड़: ' + r.error); $('hint').textContent = m; await speak(m); return; }
+    silent = 0;
+    if (!conv) conv = { at: new Date().toISOString(), turns: [], online: navigator.onLine };
+    $('alts').textContent = r.alts.length > 1 ? 'दूसरे अंदाज़े: ' + r.alts.slice(1).map(a => a.t).join(' | ') : '';
+    await handle(KhataDialog.step(state, r.alts), r.alts[0].t);
+  }
+
+  $('mic').onclick = () => { try { synth.cancel(); } catch {} stopFlag = false; if (!conv) { state = null; } turn(); };
   $('ttsTest').onclick = () => speak('नमस्ते। आज की बिक्री छह हज़ार दो सौ रुपये। गल्ले में तीन हज़ार आठ सौ होने चाहिए।');
 
-  function markCurrent() {
-    Array.from($('script').children).forEach((li, i) => { li.style.fontWeight = i === current ? '700' : '400'; if (i === current) li.scrollIntoView({ block: 'nearest' }); });
+  function renderLog() {
+    $('log').innerHTML = '';
+    store.get('khataP0saved').slice(-10).forEach(x => { const li = document.createElement('li'); li.textContent = KhataDialog.summary(x); $('log').appendChild(li); });
   }
-  SCRIPT.forEach((s, i) => { const li = document.createElement('li'); li.textContent = s; li.onclick = () => { current = i; markCurrent(); }; $('script').appendChild(li); });
-  markCurrent();
-
   function renderReport() {
-    const a = store.get();
-    const ok = a.filter(x => x.outcome === 'सही').length;
-    const lines = [`P0 आवाज़ टेस्ट - कुल ${a.length}, सही ${ok}, गलत ${a.length - ok}`, `हिंदी आवाज़: ${hindiVoice ? hindiVoice.name : 'नहीं'} | ${navigator.userAgent}`];
-    a.forEach((x, i) => lines.push(`${i + 1}. [${x.outcome}] बोला: ${x.expected ?? '-'} | सुना: ${x.heard} | समझा: ${x.kind ?? 'सवाल पूछा'} ₹${x.amount != null ? x.amount / 100 : '-'} ${x.party ?? ''} ${x.scope ?? ''} ${x.mode ?? ''} | नेट:${x.online ? 'हाँ' : 'नहीं'}`));
+    const c = store.get('khataP0conv');
+    const saved = c.filter(x => x.outcome === 'लिखा');
+    const avg = saved.length ? (saved.reduce((s, x) => s + x.turns.length, 0) / saved.length).toFixed(1) : '-';
+    const lines = [`P0 v3 बातचीत टेस्ट - कुल ${c.length}, लिखी ${saved.length}, छोड़ी ${c.length - saved.length}, औसत बार बोलना: ${avg}`, `हिंदी आवाज़: ${hindiVoice ? hindiVoice.name : 'नहीं'} | ${navigator.userAgent}`];
+    c.forEach((x, i) => { lines.push(`${i + 1}. [${x.outcome}] ${x.turns.length} बार`); x.turns.forEach(t => lines.push(`   सुना: ${t.heard} -> ऐप: ${t.say}`)); });
     $('report').value = lines.join('\n');
   }
   $('copy').onclick = async () => { renderReport(); try { await navigator.clipboard.writeText($('report').value); $('copy').textContent = 'कॉपी हो गया ✓'; } catch { $('report').select(); } };
-  $('reset').onclick = () => { if (confirm('सारे टेस्ट रिज़ल्ट साफ़ करें?')) { store.clear(); renderReport(); } };
-  renderReport(); refreshChips();
-
+  $('reset').onclick = () => { if (confirm('सारे टेस्ट रिज़ल्ट साफ़ करें?')) { store.clear(); renderLog(); renderReport(); } };
+  renderLog(); renderReport(); refreshChips();
+  // #demo: shows one typed conversation step without the mic (for screenshots / checking the screen).
+  if (location.hash === '#demo') { stopFlag = true; conv = { at: 'demo', turns: [] }; const o = KhataDialog.step(null, [{ t: 'रामू 500', c: 1 }]); o.listen = false; handle(o, 'रामू 500'); }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 </script>
