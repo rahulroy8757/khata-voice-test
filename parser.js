@@ -70,11 +70,13 @@
   const GHAR = ['घर', 'अपने लिए', 'अपना', 'बच्चों', 'बच्चे', 'सब्जी', 'सब्ज़ी', 'राशन', 'फीस', 'शादी', 'न्योता', 'नेवता', 'दवाई अपने'];
   const DUKAN_EXP = ['बिजली', 'किराया', 'किराए', 'मजदूरी', 'मज़दूरी', 'लड़के को', 'भाड़ा', 'भाड़ा', 'पैकिंग', 'पन्नी', 'बिल', 'चाय पानी', 'खर्च', 'खर्चा'];
   const UPI = ['फोनपे', 'फ़ोनपे', 'फोन पे', 'पेटीएम', 'गूगल पे', 'गूगलपे', 'यूपीआई', 'upi', 'ऑनलाइन', 'online', 'phonepe', 'paytm', 'qr', 'क्यूआर'];
+  const ITEMS = ['आटा', 'चावल', 'दाल', 'चीनी', 'तेल', 'नमक', 'साबुन', 'शैंपू', 'शहद', 'च्यवनप्राश', 'बिस्कुट', 'चायपत्ती', 'चाय पत्ती', 'सर्फ', 'मंजन', 'दवा', 'दवाई', 'गोली', 'चूर्ण', 'तेल की शीशी', 'घी', 'मसाला', 'हल्दी', 'सत्तू'];
+  const SALE = ['बिका', 'बिकी', 'बिके', 'बिक्री', 'बेचा', 'बेची', 'बेचे', 'बेच दिया'];
   const UNDO = ['पिछला गलत', 'पिछली गलत', 'गलत हो गया', 'हटाओ', 'हटा दो', 'कैंसल', 'रद्द'];
   const ASK = ['कितना बाकी', 'कितना बकाया', 'कितना बिका', 'कितनी बिक्री', 'हिसाब', 'कितना देना', 'कितना लेना', 'कितना खर्च'];
 
   // Word just before a marker like "को" / "ने" / "से" = party name (1-2 words, never a number or common word).
-  const STOP = new Set(['आज', 'अभी', 'माल', 'सामान', 'पैसा', 'पैसे', 'रुपये', 'का', 'की', 'के', 'ने', 'को', 'से', 'ग्राहक', 'मैंने', 'हमने']);
+  const STOP = new Set(['आज', 'अभी', 'माल', 'सामान', 'पैसा', 'पैसे', 'रुपये', 'का', 'की', 'के', 'ने', 'को', 'से', 'ग्राहक', 'मैंने', 'हमने', 'उससे', 'उसने', 'नगद', 'नकद', 'कैश', 'है', 'में']);
   function partyBefore(text, marker) {
     const w = norm(text).split(' ');
     const k = w.indexOf(marker);
@@ -93,7 +95,8 @@
     const t = norm(text);
     const a = amounts(text);
     const mode = has(t, UPI) ? 'UPI' : 'नकद';
-    const res = { text: t, kind: null, amountPaise: a[0] ?? null, party: null, mode, scope: null, ask: null, say: null };
+    const item = ITEMS.find(x => t.includes(x)) || null;
+    const res = { text: t, kind: null, amountPaise: a[0] ?? null, party: null, mode, item, scope: null, ask: null, say: null };
 
     if (has(t, UNDO)) { res.kind = 'सुधार'; res.say = 'पिछली एंट्री हटानी है? हाँ या ना बोलिए।'; return res; }
     if (has(t, ASK)) { res.kind = 'सवाल'; res.party = partyBefore(t, 'पर') || partyBefore(t, 'का') || partyBefore(t, 'को'); res.say = 'हिसाब वाला जवाब अगले वर्ज़न में मिलेगा। अभी सिर्फ़ टेस्ट है।'; return res; }
@@ -105,7 +108,13 @@
     }
     if (!a.length) { res.ask = 'रकम समझ नहीं आई। कितने रुपये? फिर से बोलिए।'; return res; }
 
-    if (t.includes('उधार') && t.includes('को')) {
+    if (has(t, SALE)) {
+      // A sale stays a sale even when the customer "gave" money: "रामू ने 500 दिया, आटा बेचा, नगद"
+      res.scope = 'दुकान';
+      res.party = partyBefore(t, 'को') || partyBefore(t, 'ने') || partyBefore(t, 'में');
+      if (t.includes('उधार')) { res.kind = 'उधार बिक्री'; res.mode = 'उधार'; if (!res.party) res.ask = 'किस ग्राहक को उधार? नाम बोलिए।'; }
+      else res.kind = 'बिक्री';
+    } else if (t.includes('उधार') && t.includes('को')) {
       res.kind = 'उधार बिक्री'; res.party = partyBefore(t, 'को'); res.mode = 'उधार'; res.scope = 'दुकान';
     } else if (t.includes('ने') && has(t, ['दिया', 'दिए', 'दी', 'जमा', 'लौटाया', 'चुकाया'])) {
       res.kind = 'उधार वापसी'; res.party = partyBefore(t, 'ने'); res.scope = 'दुकान';
@@ -148,10 +157,10 @@
     const amt = r(x.amountPaise) + ' रुपये';
     const sc = x.scope === 'घर' ? 'घर का' : 'दुकान का';
     switch (x.kind) {
-      case 'उधार बिक्री': return `${x.party} को ${amt} का सामान उधार। सही है?`;
+      case 'उधार बिक्री': return `${x.party} को ${amt} का ${x.item || 'सामान'} उधार। सही है?`;
       case 'उधार वापसी': return `${x.party} ने ${amt} ${x.mode === 'UPI' ? 'फ़ोनपे से' : 'नकद'} लौटाए। सही है?`;
       case 'माल खरीद': return `${x.party ? x.party + ' से ' : ''}${amt} का माल आया, ${r(x.paidPaise)} दिए, ${r(x.duePaise)} बाकी। सही है?`;
-      case 'बिक्री': return `${amt} की बिक्री, ${x.mode === 'UPI' ? 'फ़ोनपे से' : 'नकद'}। सही है?`;
+      case 'बिक्री': return `${x.party ? x.party + ' को ' : ''}${amt} ${x.item ? 'का ' + x.item : 'की बिक्री'}${x.party || x.item ? ' बेचा' : ''}, ${x.mode === 'UPI' ? 'फ़ोनपे से' : 'नकद'}। सही है?`;
       case 'सप्लायर को भुगतान': return `${x.party} को ${amt} दिए। दुकान का भुगतान। सही है?`;
       case 'दुकान का माल घर': return `दुकान का ${amt} का माल घर गया। यह घर का खर्च लिखूँ? सही है?`;
       default: return `${amt}, ${sc} खर्च। सही है?`;

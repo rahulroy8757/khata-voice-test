@@ -39,7 +39,7 @@
 </style>
 </head>
 <body>
-<header>दुकान खाता - आवाज़ टेस्ट</header>
+<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v2</span></header>
 <div class="wrap">
   <div class="chips" id="chips"></div>
 
@@ -82,7 +82,7 @@
   </details>
 </div>
 
-<script src="parser.js"></script>
+<script src="parser.js?v=2"></script>
 <script>
 (() => {
   'use strict';
@@ -90,6 +90,7 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const synth = window.speechSynthesis;
   const SCRIPT = [
+    'रामू ने 500 रुपये दिया है आटा बेचा है उससे नगद',
     'रमेश को 450 का सामान उधार दिया',
     'रमेश ने 200 रुपये दिए',
     'आज कुल 5000 की बिक्री हुई',
