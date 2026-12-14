@@ -1,0 +1,10 @@
+{
+  "name": "दुकान खाता - आवाज़ टेस्ट",
+  "short_name": "खाता टेस्ट",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff8ec",
+  "theme_color": "#8a3b12",
+  "lang": "hi",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
