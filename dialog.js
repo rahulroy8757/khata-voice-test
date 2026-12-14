@@ -7,7 +7,7 @@
 
   const W = {
     sale: ['बिका', 'बिकी', 'बिके', 'बिक', 'बिक्री', 'बेचा', 'बेची', 'बेचे', 'बेच', 'बेचो', 'बेचें', 'सेल', 'becha', 'bika', 'sale'],
-    credit: ['उधार', 'उधारी', 'उधर दिया', 'खाते में', 'बाद में देगा', 'बाद में देंगे', 'udhar', 'udhaar'],
+    credit: ['उधार', 'उधारी', 'उधर दिया', 'खाते में', 'खाता में', 'खाते पर', 'चढ़ा दो', 'चढ़ा दो', 'चढ़ाओ', 'बाद में देगा', 'बाद में देंगे', 'udhar', 'udhaar'],
     back: ['उधार का पैसा', 'पैसा आया उधार', 'वापस', 'लौटा', 'लौटाया', 'लौटाए', 'चुकाया', 'चुका', 'जमा', 'बकाया दिया', 'उधार दिया वापस', 'वसूल'],
     buy: ['माल लिया', 'माल लाए', 'माल लाया', 'माल आया', 'सामान आया', 'माल लिया', 'खरीदा', 'खरीद', 'मंगाया', 'एजेंसी', 'सप्लायर', 'होलसेल'],
     expense: ['खर्च', 'खर्चा', 'बिल', 'किराया', 'बिजली', 'मजदूरी', 'मज़दूरी', 'भाड़ा', 'पन्नी', 'चाय पानी'],
@@ -17,7 +17,7 @@
     upi: ['फोन से', 'फ़ोन से', 'फोनपे', 'फ़ोनपे', 'फोन पे', 'फ़ोन पे', 'पेटीएम', 'गूगल पे', 'यूपीआई', 'upi', 'ऑनलाइन', 'online', 'qr', 'क्यूआर', 'स्कैन', 'मोबाइल से'],
     yes: ['हाँ', 'हां', 'हा', 'हम्म', 'हूं', 'हओ', 'हँ', 'हां हो', 'ठीक बा', 'सही बा', 'हव', 'हौ', 'सही', 'ठीक', 'जी', 'बिल्कुल', 'ओके', 'ok', 'okay', 'yes', 'haan', 'han', 'लिख लो', 'लिखो', 'कर दो'],
     no: ['नहीं', 'नही', 'नाहीं', 'ना हो', 'ना', 'गलत', 'नो', 'no', 'nahi', 'मत'],
-    cancel: ['छोड़ो', 'छोड़ दो', 'रहने दो', 'कैंसल', 'cancel', 'बंद करो', 'हटाओ सब'],
+    cancel: ['रद्द', 'छोड़ो', 'छोड़ दो', 'रहने दो', 'कैंसल', 'cancel', 'बंद करो', 'हटाओ सब'],
   };
   const KINDS = {
     'बिक्री': '🛒 सामान बेचा',
@@ -27,7 +27,25 @@
     'खर्च': '💸 खर्चा',
   };
   const ITEMS = ['आटा', 'चावल', 'दाल', 'चीनी', 'तेल', 'नमक', 'साबुन', 'शैंपू', 'शहद', 'च्यवनप्राश', 'बिस्कुट', 'चायपत्ती', 'चाय पत्ती', 'सर्फ', 'मंजन', 'दवा', 'दवाई', 'गोली', 'चूर्ण', 'घी', 'मसाला', 'हल्दी', 'सत्तू', 'सामान', 'माल'];
-  const NOT_NAME = new Set(['आज', 'अभी', 'माल', 'सामान', 'पैसा', 'पैसे', 'रु', 'रुपये', 'का', 'की', 'के', 'ने', 'को', 'से', 'में', 'है', 'था', 'हैं', 'ग्राहक', 'मैंने', 'हमने', 'उससे', 'उसने', 'उसको', 'वो', 'वह', 'एक', 'दो', 'और', 'भी', 'तो', 'जी', 'हाँ', 'हां', 'नहीं', 'ना', 'उम्म', 'हम्म', 'अरे', 'अच्छा', 'सुनो', 'भाई', 'बोलो', 'लिखो', 'हुआ', 'हुई', 'गया', 'गई', 'था', 'थी', 'वाला', 'वाली', 'कुल', 'टोटल', 'दिया', 'दिए', 'लिया', 'आया', 'बेचा', 'उधार', 'नकद', 'नगद', 'कैश', 'घर', 'दुकान', 'फोन', 'फ़ोन', 'मोबाइल', 'हाथ', 'हाथों', 'नोट', 'खुल्ला', 'छुट्टा']);
+  const NOT_NAME = new Set(['आज', 'अभी', 'माल', 'सामान', 'पैसा', 'पैसे', 'रु', 'रुपये', 'का', 'की', 'के', 'ने', 'को', 'से', 'में', 'है', 'था', 'हैं', 'ग्राहक', 'मैंने', 'हमने', 'उससे', 'उसने', 'उसको', 'वो', 'वह', 'एक', 'दो', 'और', 'भी', 'तो', 'जी', 'हाँ', 'हां', 'नहीं', 'ना', 'उम्म', 'हम्म', 'अरे', 'अच्छा', 'सुनो', 'भाई', 'बोलो', 'लिखो', 'हुआ', 'हुई', 'गया', 'गई', 'था', 'थी', 'वाला', 'वाली', 'कुल', 'टोटल', 'दिया', 'दिए', 'लिया', 'आया', 'बेचा', 'उधार', 'नकद', 'नगद', 'कैश', 'घर', 'दुकान', 'फोन', 'फ़ोन', 'मोबाइल', 'हाथ', 'हाथों', 'नोट', 'खुल्ला', 'छुट्टा', 'खाता', 'खाते', 'खातें', 'चढ़ा', 'चढ़ा', 'चढ़ाओ', 'चढ़ाना', 'लिख', 'लिखना', 'डाल', 'डालो', 'कर', 'करो', 'दो', 'दे', 'देना']);
+
+  // What this phone has learnt from its own shopkeeper (kept only on the phone).
+  // words: spoken word -> kind he meant (learnt when he had to tap a button); names: confirmed customer/supplier names.
+  const mem = { words: {}, names: [] , save: null };
+  function setMemory(m, save) { mem.words = (m && m.words) || {}; mem.names = (m && m.names) || []; mem.save = save || null; }
+  function persist() { if (mem.save) try { mem.save({ words: mem.words, names: mem.names }); } catch {} }
+  function near(a, b) { // same name heard slightly differently: रामू / रामु / रामूं
+    if (a === b) return true;
+    if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 3) return false;
+    let i = 0, j = 0, diff = 0;
+    while (i < a.length && j < b.length) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      if (++diff > 1) return false;
+      if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; }
+    }
+    return diff + (a.length - i) + (b.length - j) <= 1;
+  }
+  const knownName = w => mem.names.find(nm => nm.split(' ').some(part => near(part, w)));
 
   const has = (t, list) => list.some(k => t.includes(k));
   // Whole-word / whole-phrase match, for yes / no / cancel.
@@ -40,9 +58,9 @@
 
   function nameNear(t) {
     const w = words(t);
-    for (const m of ['को', 'ने', 'से', 'में', 'का', 'की', 'पर']) {
-      const k = w.indexOf(m);
-      if (k > 0 && !isFiller(w[k - 1])) {
+    // a person is marked by को/ने/से/का/की/के — take the first one in the sentence; में/पर (a place) only if nothing else
+    for (const marks of [['को', 'ने', 'से', 'का', 'की', 'के'], ['में', 'पर']]) for (let k = 1; k < w.length; k++) {
+      if (marks.includes(w[k]) && !isFiller(w[k - 1])) {
         const two = k > 1 && !isFiller(w[k - 2]) && !['आज', 'कल'].includes(w[k - 2]) ? w[k - 2] + ' ' : '';
         return (two + w[k - 1]).trim();
       }
@@ -68,12 +86,20 @@
     else if (has(n, W.expense) || s.scope === 'घर') s.kind = 'खर्च';
     else if (n.includes('ने') && has(n, ['दिया', 'दिए', 'दी'])) s.kind = 'उधार वापसी?';
     else if (has(n, W.payOut)) s.kind = 'माल खरीद?';
+    if (!s.kind) {
+      const counts = {};
+      for (const w of n.split(' ')) { const k = mem.words[w]; if (k) counts[k] = (counts[k] || 0) + 1; }
+      const best = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0];
+      if (best) { s.kind = best; if (best === 'उधार बिक्री' && !s.mode) s.mode = 'उधार'; }
+    }
     if (has(n, W.upi)) s.mode = 'फ़ोनपे';
     else if (has(n, W.cash)) s.mode = 'नकद';
     else if (s.kind === 'उधार बिक्री') s.mode = 'उधार';
     const item = ITEMS.filter(x => x !== 'सामान' && x !== 'माल').find(x => n.includes(x));
     if (item) s.item = item;
-    const name = nameNear(n);
+    let name = nameNear(n);
+    if (!name) for (const w of n.split(' ')) { const k = knownName(w); if (k) { name = k; break; } }
+    else { const k = knownName(name.split(' ').pop()); if (k) name = k; }
     if (name) s.party = name;
     else {
       const rest = words(t).filter(x => !isFiller(x));
@@ -213,6 +239,13 @@
         tidy(d);
         const bad = problem(d);
         if (bad) { st.phase = 'collect'; st.gap = bad.gap; return { state: st, say: bad.say, listen: true, choices: CHOICES[bad.gap] || null }; }
+        let changed = false;
+        if (d.party && !mem.names.includes(d.party)) { mem.names.push(d.party); mem.names = mem.names.slice(-300); changed = true; }
+        if (st.teach && st.teach.kind === d.kind) { // learn only what he confirmed, never the person's name
+          const nameParts = String(d.party || '').split(' ');
+          for (const w of st.teach.words) if (!nameParts.some(p => near(p, w)) && !knownName(w)) { mem.words[w] = d.kind; changed = true; }
+        }
+        if (changed) persist();
         return { state: null, say: 'ठीक है, लिख लिया।', saved: JSON.parse(JSON.stringify(d)) };
       }
       if (no || Object.keys(slots).length) {
@@ -262,6 +295,10 @@
     if (!learned) st.misses++; else st.misses = 0;
 
     const gap = nextGap(d);
+    if (!d.kind || String(d.kind).endsWith('?')) {
+      const unk = words(text).filter(w => w.length >= 2 && !isFiller(w) && w !== d.party && !mem.names.includes(w) && !/^\d/.test(w));
+      st.unknown = (st.unknown || []).concat(unk).slice(-6);
+    }
     if (gap) {
       st.gap = gap;
       const soft = (st.misses >= 2 ? 'कोई बात नहीं। ' : '') + (learned ? known(d) : '');
@@ -274,11 +311,13 @@
 
   // Taps on the big buttons go through the same engine as speech.
   function tap(state, label) {
+    const kindOf = Object.keys(KINDS).find(k => KINDS[k] === label);
+    if (kindOf && state && state.unknown && state.unknown.length) state.teach = { words: state.unknown.slice(-3), kind: kindOf };
     const map = { '🛒 सामान बेचा': 'बिक्री हुई', '📒 उधार दिया': 'उधार दिया', '💰 उधार का पैसा आया': 'उधार वापस आया', '📦 माल लिया': 'माल खरीदा', '💸 खर्चा': 'खर्च',
                   '✅ हाँ': 'हाँ', '❌ नहीं': 'नहीं', '💰 पैसा': 'रकम', '👤 नाम': 'नाम', '❓ क्या हुआ': 'किस बात का', '💵 नगद / 📱 फ़ोन': 'नकद', '💵 नगद': 'नकद', '📱 फ़ोन से': 'फ़ोनपे' };
     return step(state, [{ t: map[label] || label, c: 1 }]);
   }
 
-  const api = { step, tap, extract, summary };
+  const api = { step, tap, extract, summary, setMemory, memory: () => ({ words: { ...mem.words }, names: [...mem.names] }) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.KhataDialog = api;
 })(this);

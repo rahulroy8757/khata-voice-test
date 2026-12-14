@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v6</span></header>
+<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v7</span></header>
 <div class="wrap">
   <div class="chips" id="chips"></div>
 
@@ -84,6 +84,7 @@
     <div class="row"><input id="aiUrl" placeholder="AI सर्वर का पता (https://...)" style="width:100%;font-size:16px;padding:8px"></div>
     <div class="row"><input id="aiToken" type="password" placeholder="AI कोड (बेटा एक बार डाले)" style="width:100%;font-size:16px;padding:8px"></div>
     <div class="small" id="aiStatus"></div>
+    <div class="row"><button class="tool" id="forget">🧹 सीखे हुए शब्द भूल जाओ</button> <span class="small" id="memInfo"></span></div>
     <div class="small" id="diag"></div>
   </details>
 
@@ -94,8 +95,8 @@
   </details>
 </div>
 
-<script src="parser.js?v=6"></script>
-<script src="dialog.js?v=6"></script>
+<script src="parser.js?v=7"></script>
+<script src="dialog.js?v=7"></script>
 <script>
 (() => {
   'use strict';
@@ -108,6 +109,8 @@
     clear: () => { localStorage.removeItem('khataP0conv'); localStorage.removeItem('khataP0saved'); },
   };
   let hindiVoice = null, state = null, conv = null, busy = false, silent = 0, stopFlag = false;
+  // The app's own learnt words and names live only on this phone.
+  try { KhataDialog.setMemory(JSON.parse(localStorage.getItem('khata_mem') || '{}'), m => { localStorage.setItem('khata_mem', JSON.stringify(m)); if (window.memInfoHook) memInfoHook(); }); } catch { KhataDialog.setMemory({}, m => localStorage.setItem('khata_mem', JSON.stringify(m))); }
 
   function chip(text, cls) { const s = document.createElement('span'); s.className = 'chip ' + cls; s.textContent = text; $('chips').appendChild(s); }
   function refreshChips() {
@@ -281,6 +284,9 @@
   }
 
   $('mic').onclick = () => { try { synth.cancel(); } catch {} stopFlag = false; if (!conv) { state = null; } turn(); };
+  const memInfo = () => { const m = KhataDialog.memory(); $('memInfo').textContent = 'सीखा: ' + Object.keys(m.words).length + ' शब्द, ' + m.names.length + ' नाम (सिर्फ़ इसी फ़ोन में)'; };
+  memInfo(); window.memInfoHook = memInfo;
+  $('forget').onclick = () => { if (!confirm('सीखे हुए सारे शब्द और नाम भूल जाएँ? लिखा हुआ हिसाब नहीं मिटेगा।')) return; localStorage.removeItem('khata_mem'); KhataDialog.setMemory({}, m => { localStorage.setItem('khata_mem', JSON.stringify(m)); memInfo(); }); memInfo(); speak('ठीक है, भूल गया।'); };
   $('ttsTest').onclick = () => speak('नमस्ते। आज की बिक्री छह हज़ार दो सौ रुपये। गल्ले में तीन हज़ार आठ सौ होने चाहिए।');
 
   function renderLog() {
