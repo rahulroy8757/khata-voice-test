@@ -47,12 +47,12 @@
 </style>
 </head>
 <body>
-<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v3</span></header>
+<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v4</span></header>
 <div class="wrap">
   <div class="chips" id="chips"></div>
 
   <button id="mic" aria-label="बोलिए">🎤<br>बोलिए</button>
-  <div class="hint" id="hint">बटन दबाइए और आराम से बोलिए - टूटा-फूटा भी चलेगा। जैसे: "रामू... आटा... 500... नगद"</div>
+  <div class="hint" id="hint">बटन दबाओ, आराम से बोलो। जैसे: "रामू... आटा... 500... नगद"</div>
 
   <div class="card" id="result" hidden>
     <div class="small">फ़ोन ने सुना:</div>
@@ -90,8 +90,8 @@
   </details>
 </div>
 
-<script src="parser.js?v=3"></script>
-<script src="dialog.js?v=3"></script>
+<script src="parser.js?v=4"></script>
+<script src="dialog.js?v=4"></script>
 <script>
 (() => {
   'use strict';
@@ -187,8 +187,9 @@
     (list || []).forEach(label => {
       const b = document.createElement('button');
       b.textContent = label;
-      if (/^हाँ/.test(label)) b.className = 'yes'; if (label === 'नहीं') b.className = 'no';
-      b.onclick = () => { stopFlag = true; try { synth.cancel(); } catch {} handle(KhataDialog.tap(state, label), label); };
+      if (label.includes('हाँ')) b.className = 'yes'; if (label.includes('नहीं')) b.className = 'no';
+      // Touch = the app first says the button's name aloud (for people who cannot read), then acts.
+      b.onclick = async () => { stopFlag = true; try { synth.cancel(); } catch {} await speak(label.replace(/[^\u0900-\u097F\s/]/g, '').trim()); stopFlag = false; handle(KhataDialog.tap(state, label), label); };
       $('choices').appendChild(b);
     });
   }
@@ -237,7 +238,7 @@
     if (r.error === 'no-speech') {
       silent++;
       if (silent >= 2) { $('hint').textContent = 'जब तैयार हों, बटन दबाकर बोलिए।'; silent = 0; return; }
-      await speak('मैं सुन रहा हूँ, बोलिए।'); return turn();
+      await speak('हाँ, बोलो।'); return turn();
     }
     if (r.error) { const m = ERR[r.error] || ('गड़बड़: ' + r.error); $('hint').textContent = m; await speak(m); return; }
     silent = 0;

@@ -8,8 +8,8 @@
   const W = {
     sale: ['बिका', 'बिकी', 'बिके', 'बिक', 'बिक्री', 'बेचा', 'बेची', 'बेचे', 'बेच', 'बेचो', 'बेचें', 'सेल', 'becha', 'bika', 'sale'],
     credit: ['उधार', 'उधारी', 'उधर दिया', 'खाते में', 'बाद में देगा', 'बाद में देंगे', 'udhar', 'udhaar'],
-    back: ['वापस', 'लौटा', 'लौटाया', 'लौटाए', 'चुकाया', 'चुका', 'जमा', 'बकाया दिया', 'उधार दिया वापस', 'वसूल'],
-    buy: ['माल आया', 'सामान आया', 'माल लिया', 'खरीदा', 'खरीद', 'मंगाया', 'एजेंसी', 'सप्लायर', 'होलसेल'],
+    back: ['उधार का पैसा', 'पैसा आया उधार', 'वापस', 'लौटा', 'लौटाया', 'लौटाए', 'चुकाया', 'चुका', 'जमा', 'बकाया दिया', 'उधार दिया वापस', 'वसूल'],
+    buy: ['माल लिया', 'माल लाए', 'माल लाया', 'माल आया', 'सामान आया', 'माल लिया', 'खरीदा', 'खरीद', 'मंगाया', 'एजेंसी', 'सप्लायर', 'होलसेल'],
     expense: ['खर्च', 'खर्चा', 'बिल', 'किराया', 'बिजली', 'मजदूरी', 'मज़दूरी', 'भाड़ा', 'पन्नी', 'चाय पानी'],
     home: ['घर', 'अपने लिए', 'बच्चों', 'बच्चे', 'सब्जी', 'सब्ज़ी', 'राशन', 'फीस', 'शादी', 'न्योता'],
     payOut: ['को दिया', 'को दिए', 'को दे दिया', 'को भेजा', 'को चुकाया'],
@@ -20,11 +20,11 @@
     cancel: ['छोड़ो', 'छोड़ दो', 'रहने दो', 'कैंसल', 'cancel', 'बंद करो', 'हटाओ सब'],
   };
   const KINDS = {
-    'बिक्री': 'बिक्री (नकद या फ़ोनपे)',
-    'उधार बिक्री': 'उधार दिया',
-    'उधार वापसी': 'उधार वापस आया',
-    'माल खरीद': 'माल खरीदा',
-    'खर्च': 'खर्च',
+    'बिक्री': '🛒 सामान बेचा',
+    'उधार बिक्री': '📒 उधार दिया',
+    'उधार वापसी': '💰 उधार का पैसा आया',
+    'माल खरीद': '📦 माल लिया',
+    'खर्च': '💸 खर्चा',
   };
   const ITEMS = ['आटा', 'चावल', 'दाल', 'चीनी', 'तेल', 'नमक', 'साबुन', 'शैंपू', 'शहद', 'च्यवनप्राश', 'बिस्कुट', 'चायपत्ती', 'चाय पत्ती', 'सर्फ', 'मंजन', 'दवा', 'दवाई', 'गोली', 'चूर्ण', 'घी', 'मसाला', 'हल्दी', 'सत्तू', 'सामान', 'माल'];
   const NOT_NAME = new Set(['आज', 'अभी', 'माल', 'सामान', 'पैसा', 'पैसे', 'रु', 'रुपये', 'का', 'की', 'के', 'ने', 'को', 'से', 'में', 'है', 'था', 'हैं', 'ग्राहक', 'मैंने', 'हमने', 'उससे', 'उसने', 'उसको', 'वो', 'वह', 'एक', 'दो', 'और', 'भी', 'तो', 'जी', 'हाँ', 'हां', 'नहीं', 'ना', 'उम्म', 'हम्म', 'अरे', 'अच्छा', 'सुनो', 'भाई', 'बोलो', 'लिखो', 'हुआ', 'हुई', 'गया', 'गई', 'था', 'थी', 'वाला', 'वाली', 'कुल', 'टोटल', 'दिया', 'दिए', 'लिया', 'आया', 'बेचा', 'उधार', 'नकद', 'नगद', 'कैश', 'घर', 'दुकान']);
@@ -92,10 +92,10 @@
   function summary(d) {
     const kind = d.kind, amt = d.amount != null ? rs(d.amount) : '';
     const it = d.item ? ' का ' + d.item : '';
-    const mode = d.mode === 'फ़ोनपे' ? 'फ़ोनपे से' : 'नकद';
+    const mode = d.mode === 'फ़ोनपे' ? 'फ़ोन से' : 'नगद';
     if (kind === 'बिक्री') return `${d.party ? d.party + ' को ' : ''}${amt}${it || ' का सामान'} बेचा, ${mode}`;
-    if (kind === 'उधार बिक्री') return `${d.party} को ${amt}${it || ' का सामान'} उधार दिया`;
-    if (kind === 'उधार वापसी') return `${d.party} ने ${amt} उधार के वापस दिए, ${mode}`;
+    if (kind === 'उधार बिक्री') return `${d.party} को ${amt}${it || ' का सामान'} उधार`;
+    if (kind === 'उधार वापसी') return `${d.party} ने उधार का ${amt} लौटाया, ${mode}`;
     if (kind === 'माल खरीद') return `${d.party ? d.party + ' से ' : ''}${amt} का माल खरीदा` + (d.paid != null ? `, ${rs(d.paid)} दिए, ${rs(d.due ?? (d.amount - d.paid))} बाकी` : `, पूरा पैसा ${mode} दिया`);
     if (kind === 'खर्च') return `${amt} ${d.scope === 'घर' ? 'घर का' : 'दुकान का'} खर्च${d.what ? ' (' + d.what + ')' : ''}, ${mode}`;
     return amt;
@@ -123,13 +123,14 @@
     return null;
   }
   const ASK = {
-    kind: d => d.kind === 'उधार वापसी?' ? `${d.party ? d.party + ' ने' : 'उन्होंने'} पैसा दिया - यह उधार वापस आया, या अभी सामान खरीदा?` :
-               d.kind === 'माल खरीद?' ? `${d.party ? d.party + ' को' : 'उनको'} पैसा दिया - माल का पैसा था, या कोई खर्च?` :
-               'किस बात का? बिक्री हुई, उधार दिया, उधार वापस आया, माल खरीदा, या खर्च?',
-    amount: d => d.kind === 'माल खरीद' && d.paid != null ? 'जोड़ मेल नहीं खा रहा। माल कुल कितने का था?' : 'कितने रुपये?',
-    party: d => d.kind === 'उधार वापसी' ? 'किसने पैसा दिया? नाम बोलिए।' : 'किसको उधार दिया? नाम बोलिए।',
+    kind: d => d.kind === 'उधार वापसी?' ? `${d.party ? d.party + ' ने' : 'उन्होंने'} पैसा दिया - उधार का पैसा था, या अभी सामान लिया?` :
+               d.kind === 'माल खरीद?' ? `${d.party ? d.party + ' को' : 'उनको'} पैसा दिया - माल का पैसा था, या कोई खर्चा?` :
+               'क्या हुआ? सामान बेचा, उधार दिया, उधार का पैसा आया, माल लिया, या खर्चा?',
+    amount: d => d.kind === 'माल खरीद' && d.paid != null ? 'हिसाब नहीं मिल रहा। माल कुल कितने का था?' : 'कितने का?',
+    party: d => d.kind === 'उधार वापसी' ? 'किसने दिया? नाम?' : 'किसको दिया? नाम?',
   };
-  const CHOICES = { kind: Object.values(KINDS), mode: ['नकद', 'फ़ोनपे'], fix: ['रकम', 'नाम', 'किस बात का', 'नकद/फ़ोनपे'] };
+  const CHOICES = { kind: Object.values(KINDS), mode: ['💵 नगद', '📱 फ़ोन से'], fix: ['💰 पैसा', '👤 नाम', '❓ क्या हुआ', '💵 नगद / 📱 फ़ोन'] };
+  const YESNO = ['✅ हाँ', '❌ नहीं'];
 
   function fillAnswer(d, gap, text, slots) {
     const n = P.norm(text);
@@ -162,7 +163,7 @@
       const no = has(n, W.no);
       if (yes && !Object.keys(slots).some(k => k === 'amount' || k === 'party')) {
         tidy(d);
-        return { state: null, say: 'ठीक है, लिख लिया। ' + summary(d) + '।', saved: { ...d } };
+        return { state: null, say: 'ठीक है, लिख लिया।', saved: { ...d } };
       }
       if (no || Object.keys(slots).length) {
         // "नहीं, 600 था" / "नहीं, श्यामू" / "फ़ोनपे से था" -> fix just that part
@@ -177,20 +178,20 @@
           const w = words(text).filter(x => !W.no.includes(x) && !isFiller(x));
           if (w.length && w.length <= 2 && d.party) { d.party = w.join(' '); changed = true; }
         }
-        if (!changed && !no) { return { state: st, say: 'जी, ' + summary(d) + '। लिख दूँ?', listen: true, choices: ['हाँ, सही है', 'नहीं'] }; }
-        if (changed) { st.phase = 'confirm'; tidy(d); return { state: st, say: 'अच्छा, ' + summary(d) + '। अब सही है?', listen: true, choices: ['हाँ, सही है', 'नहीं'] }; }
+        if (!changed && !no) { return { state: st, say: 'जी, ' + summary(d) + '। लिख दूँ?', listen: true, choices: YESNO }; }
+        if (changed) { st.phase = 'confirm'; tidy(d); return { state: st, say: 'अच्छा, ' + summary(d) + '। अब ठीक?', listen: true, choices: YESNO }; }
         st.phase = 'fix';
-        return { state: st, say: 'क्या गलत है? रकम, नाम, या नकद-उधार? सिर्फ़ सही वाला बोल दीजिए।', listen: true, choices: CHOICES.fix };
+        return { state: st, say: 'क्या गलत है? पैसा, नाम, या कुछ और? सही वाला बोल दो।', listen: true, choices: CHOICES.fix };
       }
       st.misses++;
-      return { state: st, say: summary(d) + '। सही है तो "हाँ" बोलिए, नहीं तो "नहीं"।', listen: true, choices: ['हाँ, सही है', 'नहीं'] };
+      return { state: st, say: summary(d) + '। ठीक है तो "हाँ" बोलो, नहीं तो "नहीं"।', listen: true, choices: YESNO };
     }
 
     if (st.phase === 'fix') {
-      if (has(n, ['रकम', 'पैसा', 'रुपये'])) { delete d.amount; st.gap = 'amount'; st.phase = 'collect'; return { state: st, say: 'सही रकम बोलिए।', listen: true }; }
-      if (has(n, ['नाम'])) { delete d.party; st.gap = 'party'; st.phase = 'collect'; return { state: st, say: 'सही नाम बोलिए।', listen: true }; }
-      if (has(n, ['किस बात', 'काम', 'तरह'])) { delete d.kind; st.gap = 'kind'; st.phase = 'collect'; return { state: st, say: ASK.kind(d), listen: true, choices: CHOICES.kind }; }
-      if (has(n, ['नकद', 'नगद', 'फ़ोनपे', 'फोनपे', 'उधार'])) { d.mode = has(n, W.upi) ? 'फ़ोनपे' : has(n, W.credit) ? 'उधार' : 'नकद'; if (d.mode === 'उधार' && d.kind === 'बिक्री') d.kind = 'उधार बिक्री'; st.phase = 'confirm'; return { state: st, say: 'अच्छा, ' + summary(d) + '। अब सही है?', listen: true, choices: ['हाँ, सही है', 'नहीं'] }; }
+      if (has(n, ['रकम', 'पैसा', 'रुपये'])) { delete d.amount; st.gap = 'amount'; st.phase = 'collect'; return { state: st, say: 'कितने का था?', listen: true }; }
+      if (has(n, ['नाम'])) { delete d.party; st.gap = 'party'; st.phase = 'collect'; return { state: st, say: 'नाम क्या है?', listen: true }; }
+      if (has(n, ['किस बात', 'काम', 'तरह', 'क्या हुआ'])) { delete d.kind; st.gap = 'kind'; st.phase = 'collect'; return { state: st, say: ASK.kind(d), listen: true, choices: CHOICES.kind }; }
+      if (has(n, ['नकद', 'नगद', 'फ़ोनपे', 'फोनपे', 'फ़ोन', 'फोन', 'उधार'])) { d.mode = has(n, W.upi.concat(['फ़ोन', 'फोन'])) ? 'फ़ोनपे' : has(n, W.credit) ? 'उधार' : 'नकद'; if (d.mode === 'उधार' && d.kind === 'बिक्री') d.kind = 'उधार बिक्री'; st.phase = 'confirm'; return { state: st, say: 'अच्छा, ' + summary(d) + '। अब ठीक?', listen: true, choices: YESNO }; }
       // they just said the right value directly
       st.phase = 'confirm';
       return step(st, alts);
@@ -211,13 +212,13 @@
       return { state: st, say: soft + ASK[gap](d), listen: true, choices: tap && CHOICES[gap] ? CHOICES[gap] : null, keypad: gap === 'amount' && st.misses >= 2 };
     }
     st.gap = null; st.phase = 'confirm'; tidy(d);
-    return { state: st, say: summary(d) + '। सही है?', listen: true, choices: ['हाँ, सही है', 'नहीं'] };
+    return { state: st, say: summary(d) + '। ठीक?', listen: true, choices: YESNO };
   }
 
   // Taps on the big buttons go through the same engine as speech.
   function tap(state, label) {
-    const map = { 'बिक्री (नकद या फ़ोनपे)': 'बिक्री हुई', 'उधार दिया': 'उधार दिया', 'उधार वापस आया': 'उधार वापस आया', 'माल खरीदा': 'माल खरीदा', 'खर्च': 'खर्च',
-                  'हाँ, सही है': 'हाँ', 'नहीं': 'नहीं', 'रकम': 'रकम', 'नाम': 'नाम', 'किस बात का': 'किस बात का', 'नकद/फ़ोनपे': 'नकद', 'नकद': 'नकद', 'फ़ोनपे': 'फ़ोनपे' };
+    const map = { '🛒 सामान बेचा': 'बिक्री हुई', '📒 उधार दिया': 'उधार दिया', '💰 उधार का पैसा आया': 'उधार वापस आया', '📦 माल लिया': 'माल खरीदा', '💸 खर्चा': 'खर्च',
+                  '✅ हाँ': 'हाँ', '❌ नहीं': 'नहीं', '💰 पैसा': 'रकम', '👤 नाम': 'नाम', '❓ क्या हुआ': 'किस बात का', '💵 नगद / 📱 फ़ोन': 'नकद', '💵 नगद': 'नकद', '📱 फ़ोन से': 'फ़ोनपे' };
     return step(state, [{ t: map[label] || label, c: 1 }]);
   }
 
