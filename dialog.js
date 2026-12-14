@@ -14,7 +14,7 @@
     home: ['घर', 'अपने लिए', 'बच्चों', 'बच्चे', 'सब्जी', 'सब्ज़ी', 'राशन', 'फीस', 'शादी', 'न्योता'],
     payOut: ['को दिया', 'को दिए', 'को दे दिया', 'को भेजा', 'को चुकाया'],
     cash: ['नकद', 'नगद', 'नगत', 'नक़द', 'कैश', 'केश', 'हाथ में', 'हाथो हाथ', 'cash', 'nakad', 'nagad'],
-    upi: ['फोनपे', 'फ़ोनपे', 'फोन पे', 'फ़ोन पे', 'पेटीएम', 'गूगल पे', 'यूपीआई', 'upi', 'ऑनलाइन', 'online', 'qr', 'क्यूआर', 'स्कैन', 'मोबाइल से'],
+    upi: ['फोन से', 'फ़ोन से', 'फोनपे', 'फ़ोनपे', 'फोन पे', 'फ़ोन पे', 'पेटीएम', 'गूगल पे', 'यूपीआई', 'upi', 'ऑनलाइन', 'online', 'qr', 'क्यूआर', 'स्कैन', 'मोबाइल से'],
     yes: ['हाँ', 'हां', 'हा', 'हम्म', 'हूं', 'हओ', 'हँ', 'हां हो', 'ठीक बा', 'सही बा', 'हव', 'हौ', 'सही', 'ठीक', 'जी', 'बिल्कुल', 'ओके', 'ok', 'okay', 'yes', 'haan', 'han', 'लिख लो', 'लिखो', 'कर दो'],
     no: ['नहीं', 'नही', 'नाहीं', 'ना हो', 'ना', 'गलत', 'नो', 'no', 'nahi', 'मत'],
     cancel: ['छोड़ो', 'छोड़ दो', 'रहने दो', 'कैंसल', 'cancel', 'बंद करो', 'हटाओ सब'],
@@ -27,9 +27,14 @@
     'खर्च': '💸 खर्चा',
   };
   const ITEMS = ['आटा', 'चावल', 'दाल', 'चीनी', 'तेल', 'नमक', 'साबुन', 'शैंपू', 'शहद', 'च्यवनप्राश', 'बिस्कुट', 'चायपत्ती', 'चाय पत्ती', 'सर्फ', 'मंजन', 'दवा', 'दवाई', 'गोली', 'चूर्ण', 'घी', 'मसाला', 'हल्दी', 'सत्तू', 'सामान', 'माल'];
-  const NOT_NAME = new Set(['आज', 'अभी', 'माल', 'सामान', 'पैसा', 'पैसे', 'रु', 'रुपये', 'का', 'की', 'के', 'ने', 'को', 'से', 'में', 'है', 'था', 'हैं', 'ग्राहक', 'मैंने', 'हमने', 'उससे', 'उसने', 'उसको', 'वो', 'वह', 'एक', 'दो', 'और', 'भी', 'तो', 'जी', 'हाँ', 'हां', 'नहीं', 'ना', 'उम्म', 'हम्म', 'अरे', 'अच्छा', 'सुनो', 'भाई', 'बोलो', 'लिखो', 'हुआ', 'हुई', 'गया', 'गई', 'था', 'थी', 'वाला', 'वाली', 'कुल', 'टोटल', 'दिया', 'दिए', 'लिया', 'आया', 'बेचा', 'उधार', 'नकद', 'नगद', 'कैश', 'घर', 'दुकान']);
+  const NOT_NAME = new Set(['आज', 'अभी', 'माल', 'सामान', 'पैसा', 'पैसे', 'रु', 'रुपये', 'का', 'की', 'के', 'ने', 'को', 'से', 'में', 'है', 'था', 'हैं', 'ग्राहक', 'मैंने', 'हमने', 'उससे', 'उसने', 'उसको', 'वो', 'वह', 'एक', 'दो', 'और', 'भी', 'तो', 'जी', 'हाँ', 'हां', 'नहीं', 'ना', 'उम्म', 'हम्म', 'अरे', 'अच्छा', 'सुनो', 'भाई', 'बोलो', 'लिखो', 'हुआ', 'हुई', 'गया', 'गई', 'था', 'थी', 'वाला', 'वाली', 'कुल', 'टोटल', 'दिया', 'दिए', 'लिया', 'आया', 'बेचा', 'उधार', 'नकद', 'नगद', 'कैश', 'घर', 'दुकान', 'फोन', 'फ़ोन', 'मोबाइल', 'हाथ', 'हाथों', 'नोट', 'खुल्ला', 'छुट्टा']);
 
   const has = (t, list) => list.some(k => t.includes(k));
+  // Whole-word / whole-phrase match, for yes / no / cancel.
+  const hasWord = (t, list) => { const pad = ' ' + t + ' '; return list.some(k => pad.includes(' ' + k + ' ')); };
+  const FILL = new Set(['जी', 'हो', 'भाई', 'ठीक', 'है', 'बा', 'सही', 'बिल्कुल', 'हाँ', 'हां', 'लिख', 'लो', 'दो', 'ओके', 'ok', 'yes', 'हओ', 'हँ', 'हव', 'हौ', 'हा', 'हम्म', 'हूं']);
+  // A clear yes: a yes word, no "no" word, and nothing else of substance in the sentence.
+  const clearYes = t => hasWord(t, W.yes) && !hasWord(t, W.no) && words(t).every(w => FILL.has(w));
   const words = t => P.norm(t).split(' ').filter(Boolean);
   const isFiller = w => NOT_NAME.has(w) || /^\d/.test(w) || ITEMS.includes(w) || Object.values(W).some(l => l.includes(w));
 
@@ -97,13 +102,15 @@
     if (kind === 'बिक्री') return `${d.party ? d.party + ' को ' : ''}${amt}${it || ' का सामान'} बेचा, ${mode}`;
     if (kind === 'उधार बिक्री') return `${d.party} को ${amt}${it || ' का सामान'} उधार`;
     if (kind === 'उधार वापसी') return `${d.party} ने उधार का ${amt} लौटाया, ${mode}`;
-    if (kind === 'माल खरीद') return `${d.party ? d.party + ' से ' : ''}${amt} का माल खरीदा` + (d.paid != null ? `, ${rs(d.paid)} दिए, ${rs(d.due ?? (d.amount - d.paid))} बाकी` : `, पूरा पैसा ${mode} दिया`);
+    if (kind === 'माल खरीद') return `${d.party ? d.party + ' से ' : ''}${amt} का माल खरीदा` + (d.paid != null ? `, ${rs(d.paid)} ${mode} दिए, ${rs(d.due ?? (d.amount - d.paid))} बाकी` : `, पूरा पैसा ${mode} दिया`);
     if (kind === 'खर्च') return `${amt} ${d.scope === 'घर' ? 'घर का' : 'दुकान का'} खर्च${d.what ? ' (' + d.what + ')' : ''}, ${mode}`;
     return amt;
   }
 
   // What is still missing, in the order an old person would answer it.
   function tidy(d) {
+    if (d.kind === 'माल खरीद') { if (d.paid != null && d.amount != null && d.paid <= d.amount) d.due = d.amount - d.paid; else delete d.due; }
+    else { delete d.paid; delete d.due; }
     if (d.kind === 'उधार बिक्री') d.mode = 'उधार';
     else if (d.mode === 'उधार') delete d.mode;
     if (d.kind && !d.kind.endsWith('?') && d.kind !== 'उधार बिक्री' && !d.mode) d.mode = 'नकद';
@@ -116,11 +123,25 @@
     if (d.item) parts.push(d.item);
     return parts.length ? 'समझ गया: ' + parts.join(', ') + '। ' : '';
   }
+  const MAXP = 1e9; // 1 crore rupees in paise - anything above is a mishearing
+  // Checks the whole draft before reading back and again before saving.
+  function problem(d) {
+    if (!d.kind || !Object.keys(KINDS).includes(d.kind)) return { gap: 'kind', say: ASK.kind(d) };
+    if (!Number.isInteger(d.amount) || d.amount <= 0 || d.amount > MAXP) return { gap: 'amount', say: 'कितने का?' };
+    if (['उधार बिक्री', 'उधार वापसी'].includes(d.kind) && !d.party) return { gap: 'party', say: ASK.party(d) };
+    if (d.kind === 'माल खरीद' && d.paid != null) {
+      if (!Number.isInteger(d.paid) || d.paid < 0 || d.paid > d.amount) return { gap: 'amount', say: 'दिया हुआ पैसा कुल बिल से ज़्यादा है। माल कुल कितने का था?' };
+    }
+    if (d.mode && !['नकद', 'फ़ोनपे', 'उधार'].includes(d.mode)) delete d.mode;
+    if (d.scope && !['दुकान', 'घर'].includes(d.scope)) delete d.scope;
+    return null;
+  }
   function nextGap(d) {
     if (!d.kind || d.kind.endsWith('?')) return 'kind';
     if (d.amount == null) return 'amount';
     if (['उधार बिक्री', 'उधार वापसी'].includes(d.kind) && !d.party) return 'party';
     if (d.kind === 'माल खरीद' && d.paid != null && d.due != null && d.paid + d.due !== d.amount) return 'amount';
+    if (d.kind === 'माल खरीद' && d.paid != null && d.paid > d.amount) return 'amount';
     return null;
   }
   const ASK = {
@@ -176,22 +197,23 @@
     let slots = pick.slots;
     const A = fromAi(ai);
     if (A) {
+      // AI only helps UNDERSTAND. Save and cancel are decided on the phone from his own clear words.
       slots = { ...slots, ...A.slots };
-      if (A.reply === 'yes' && !has(n, W.yes)) n += ' हाँ';
-      if (A.reply === 'no' && !has(n, W.no)) n += ' नहीं';
-      if (A.reply === 'cancel' && !has(n, W.cancel)) n += ' छोड़ो';
+      if (st.phase === 'confirm' && A.reply === 'no' && !hasWord(n, W.no)) n += ' नहीं';
     }
     const d = st.draft;
 
-    if (has(n, W.cancel)) return { state: null, say: 'ठीक है, कुछ नहीं लिखा।', cancelled: true };
+    if (hasWord(n, W.cancel)) return { state: null, say: 'ठीक है, कुछ नहीं लिखा।', cancelled: true };
 
     if (slots.partyGuess && st.phase !== 'collect') { slots = { ...slots }; delete slots.partyGuess; }
     if (st.phase === 'confirm') {
-      const yes = has(n, W.yes) && !has(n, W.no);
-      const no = has(n, W.no);
-      if (yes && !Object.keys(slots).some(k => k === 'amount' || k === 'party')) {
+      const yes = clearYes(n);
+      const no = hasWord(n, W.no);
+      if (yes) {
         tidy(d);
-        return { state: null, say: 'ठीक है, लिख लिया।', saved: { ...d } };
+        const bad = problem(d);
+        if (bad) { st.phase = 'collect'; st.gap = bad.gap; return { state: st, say: bad.say, listen: true, choices: CHOICES[bad.gap] || null }; }
+        return { state: null, say: 'ठीक है, लिख लिया।', saved: JSON.parse(JSON.stringify(d)) };
       }
       if (no || Object.keys(slots).length) {
         // "नहीं, 600 था" / "नहीं, श्यामू" / "फ़ोनपे से था" -> fix just that part
@@ -207,6 +229,11 @@
           if (w.length && w.length <= 2 && d.party) { d.party = w.join(' '); changed = true; }
         }
         if (!changed && !no) { return { state: st, say: 'जी, ' + summary(d) + '। लिख दूँ?', listen: true, choices: YESNO }; }
+        if (changed) {
+          tidy(d);
+          const g = nextGap(d);
+          if (g) { st.phase = 'collect'; st.gap = g; return { state: st, say: ASK[g](d), listen: true, choices: CHOICES[g] || null }; }
+        }
         if (changed) { st.phase = 'confirm'; tidy(d); return { state: st, say: 'अच्छा, ' + summary(d) + '। अब ठीक?', listen: true, choices: YESNO }; }
         st.phase = 'fix';
         return { state: st, say: 'क्या गलत है? पैसा, नाम, या कुछ और? सही वाला बोल दो।', listen: true, choices: CHOICES.fix };

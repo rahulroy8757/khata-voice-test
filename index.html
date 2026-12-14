@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v5</span></header>
+<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v6</span></header>
 <div class="wrap">
   <div class="chips" id="chips"></div>
 
@@ -94,8 +94,8 @@
   </details>
 </div>
 
-<script src="parser.js?v=5"></script>
-<script src="dialog.js?v=5"></script>
+<script src="parser.js?v=6"></script>
+<script src="dialog.js?v=6"></script>
 <script>
 (() => {
   'use strict';
@@ -249,7 +249,7 @@
     try {
       const r = await fetch(url + '/understand', { method: 'POST', signal: ctl.signal,
         headers: { 'content-type': 'application/json', 'x-app-token': token },
-        body: JSON.stringify({ heard: alts.map(a => a.t), draft: state ? state.draft : {}, asked: lastAsked }) });
+        body: JSON.stringify({ heard: alts.map(a => a.t.replace(/[0-9]{10,}|[0-9]{5}[\s-][0-9]{5}/g, '[नंबर]')), draft: state ? state.draft : {}, asked: !state ? 'none' : state.phase === 'confirm' ? 'confirm' : state.phase === 'fix' ? 'fix' : (state.gap || 'none') }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.slots) { $('aiStatus').textContent = 'AI: जवाब नहीं (' + (j.error || r.status) + ') - बिना AI चल रहा है'; return null; }
       $('aiStatus').textContent = 'AI: चालू ✓';
