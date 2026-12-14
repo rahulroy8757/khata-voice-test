@@ -15,8 +15,8 @@
     payOut: ['को दिया', 'को दिए', 'को दे दिया', 'को भेजा', 'को चुकाया'],
     cash: ['नकद', 'नगद', 'नगत', 'नक़द', 'कैश', 'केश', 'हाथ में', 'हाथो हाथ', 'cash', 'nakad', 'nagad'],
     upi: ['फोनपे', 'फ़ोनपे', 'फोन पे', 'फ़ोन पे', 'पेटीएम', 'गूगल पे', 'यूपीआई', 'upi', 'ऑनलाइन', 'online', 'qr', 'क्यूआर', 'स्कैन', 'मोबाइल से'],
-    yes: ['हाँ', 'हां', 'हा', 'हम्म', 'हूं', 'सही', 'ठीक', 'जी', 'बिल्कुल', 'ओके', 'ok', 'okay', 'yes', 'haan', 'han', 'लिख लो', 'लिखो', 'कर दो'],
-    no: ['नहीं', 'नही', 'ना', 'गलत', 'नो', 'no', 'nahi', 'मत'],
+    yes: ['हाँ', 'हां', 'हा', 'हम्म', 'हूं', 'हओ', 'हँ', 'हां हो', 'ठीक बा', 'सही बा', 'हव', 'हौ', 'सही', 'ठीक', 'जी', 'बिल्कुल', 'ओके', 'ok', 'okay', 'yes', 'haan', 'han', 'लिख लो', 'लिखो', 'कर दो'],
+    no: ['नहीं', 'नही', 'नाहीं', 'ना हो', 'ना', 'गलत', 'नो', 'no', 'nahi', 'मत'],
     cancel: ['छोड़ो', 'छोड़ दो', 'रहने दो', 'कैंसल', 'cancel', 'बंद करो', 'हटाओ सब'],
   };
   const KINDS = {
@@ -72,8 +72,9 @@
     if (name) s.party = name;
     else {
       const rest = words(t).filter(x => !isFiller(x));
-      if (!Object.keys(s).length) { if (rest.length && rest.length <= 2 && words(t).length <= 2) s.party = rest.join(' '); }
-      else if ((s.amount != null || s.kind) && rest.length >= 1 && rest.length <= 2) s.party = rest.join(' ');
+      // A loose word may be a name; it only counts while collecting, never as an answer to "ठीक?".
+      if (!Object.keys(s).length) { if (rest.length && rest.length <= 2 && words(t).length <= 2) s.partyGuess = rest.join(' '); }
+      else if ((s.amount != null || s.kind) && rest.length >= 1 && rest.length <= 2) s.partyGuess = rest.join(' ');
     }
     return s;
   }
@@ -150,14 +151,41 @@
     if (!d.kind && slots.kind) d.kind = slots.kind;
   }
 
-  function step(state, alts) {
+  // ai (optional): slots from the AI helper for the same utterance. AI fills/overrides understanding,
+  // but nothing is ever saved without the shopkeeper's clear "हाँ".
+  function fromAi(ai) {
+    if (!ai) return null;
+    const s = {};
+    if (ai.kind) s.kind = ai.kind === 'याद दिलाना' ? null : ai.kind;
+    if (typeof ai.amount_rupees === 'number' && ai.amount_rupees > 0) s.amount = Math.round(ai.amount_rupees * 100);
+    if (typeof ai.paid_rupees === 'number' && ai.paid_rupees >= 0) s.paid = Math.round(ai.paid_rupees * 100);
+    if (ai.party) s.party = String(ai.party).trim().slice(0, 40);
+    if (ai.item) s.item = String(ai.item).trim().slice(0, 30);
+    if (ai.mode) s.mode = ai.mode;
+    if (ai.scope) s.scope = ai.scope;
+    if (ai.scope === 'घर' && !s.kind) s.kind = 'खर्च';
+    for (const k of Object.keys(s)) if (s[k] == null) delete s[k];
+    return { slots: s, reply: ai.reply || 'none' };
+  }
+
+  function step(state, alts, ai) {
     const st = state ? JSON.parse(JSON.stringify(state)) : { draft: {}, phase: 'collect', gap: null, misses: 0 };
     const pick = bestOf(alts && alts.length ? alts : [{ t: '' }]);
-    const text = pick.text, n = P.norm(text), slots = pick.slots;
+    const text = pick.text;
+    let n = P.norm(text);
+    let slots = pick.slots;
+    const A = fromAi(ai);
+    if (A) {
+      slots = { ...slots, ...A.slots };
+      if (A.reply === 'yes' && !has(n, W.yes)) n += ' हाँ';
+      if (A.reply === 'no' && !has(n, W.no)) n += ' नहीं';
+      if (A.reply === 'cancel' && !has(n, W.cancel)) n += ' छोड़ो';
+    }
     const d = st.draft;
 
     if (has(n, W.cancel)) return { state: null, say: 'ठीक है, कुछ नहीं लिखा।', cancelled: true };
 
+    if (slots.partyGuess && st.phase !== 'collect') { slots = { ...slots }; delete slots.partyGuess; }
     if (st.phase === 'confirm') {
       const yes = has(n, W.yes) && !has(n, W.no);
       const no = has(n, W.no);
@@ -198,6 +226,8 @@
     }
 
     // collect
+    if (!slots.party && slots.partyGuess) slots = { ...slots, party: slots.partyGuess };
+    delete slots.partyGuess;
     const before = JSON.stringify(d);
     if (st.gap) fillAnswer(d, st.gap, text, slots);
     else Object.assign(d, slots);

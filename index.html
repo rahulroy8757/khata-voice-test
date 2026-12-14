@@ -47,7 +47,7 @@
 </style>
 </head>
 <body>
-<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v4</span></header>
+<header>दुकान खाता - आवाज़ टेस्ट <span style="font-size:15px;opacity:.8">v5</span></header>
 <div class="wrap">
   <div class="chips" id="chips"></div>
 
@@ -80,6 +80,10 @@
       <label>बोलने की रफ़्तार <input type="range" id="rate" min="0.6" max="1.2" step="0.1" value="0.85"></label></div>
     <div class="row"><label><input type="checkbox" id="local"> बिना इंटरनेट वाली हिंदी पहचान (अगर फ़ोन में हो)</label>
       <button class="tool" id="installLocal" hidden>हिंदी डाउनलोड करो</button></div>
+    <div class="row"><label><input type="checkbox" id="aiOn"> 🤖 AI से समझना (इंटरनेट चाहिए)</label></div>
+    <div class="row"><input id="aiUrl" placeholder="AI सर्वर का पता (https://...)" style="width:100%;font-size:16px;padding:8px"></div>
+    <div class="row"><input id="aiToken" type="password" placeholder="AI कोड (बेटा एक बार डाले)" style="width:100%;font-size:16px;padding:8px"></div>
+    <div class="small" id="aiStatus"></div>
     <div class="small" id="diag"></div>
   </details>
 
@@ -90,8 +94,8 @@
   </details>
 </div>
 
-<script src="parser.js?v=4"></script>
-<script src="dialog.js?v=4"></script>
+<script src="parser.js?v=5"></script>
+<script src="dialog.js?v=5"></script>
 <script>
 (() => {
   'use strict';
@@ -217,7 +221,7 @@
     conv.turns.push({ heard: heardText, say: out.say });
     state = out.state;
     showDraft(state ? state.draft : out.saved);
-    $('say').textContent = out.say;
+    $('say').textContent = out.say; lastAsked = out.say;
     showChoices(out.choices);
     showPad(!!out.keypad);
     if (out.saved || out.cancelled) {
@@ -227,6 +231,31 @@
     }
     await speak(out.say);
     if (out.listen && !stopFlag) await turn();
+  }
+
+  // ---------- AI helper (optional) ----------
+  const AI_KEYS = ['aiOn', 'aiUrl', 'aiToken'];
+  AI_KEYS.forEach(k => {
+    const el = $(k), v = localStorage.getItem('khata_' + k);
+    if (el.type === 'checkbox') el.checked = v === '1'; else if (v) el.value = v;
+    el.onchange = () => localStorage.setItem('khata_' + k, el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value.trim());
+  });
+  let lastAsked = '';
+  async function askAi(alts) {
+    if (!$('aiOn').checked || !navigator.onLine) return null;
+    const url = ($('aiUrl').value || '').trim().replace(/\/+$/, ''), token = ($('aiToken').value || '').trim();
+    if (!/^https:\/\//.test(url) || !token) { $('aiStatus').textContent = 'AI: पता या कोड नहीं डाला'; return null; }
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const r = await fetch(url + '/understand', { method: 'POST', signal: ctl.signal,
+        headers: { 'content-type': 'application/json', 'x-app-token': token },
+        body: JSON.stringify({ heard: alts.map(a => a.t), draft: state ? state.draft : {}, asked: lastAsked }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.slots) { $('aiStatus').textContent = 'AI: जवाब नहीं (' + (j.error || r.status) + ') - बिना AI चल रहा है'; return null; }
+      $('aiStatus').textContent = 'AI: चालू ✓';
+      return j.slots;
+    } catch { $('aiStatus').textContent = 'AI: समय पर जवाब नहीं - बिना AI चल रहा है'; return null; }
+    finally { clearTimeout(timer); }
   }
 
   async function turn() {
@@ -244,7 +273,11 @@
     silent = 0;
     if (!conv) conv = { at: new Date().toISOString(), turns: [], online: navigator.onLine };
     $('alts').textContent = r.alts.length > 1 ? 'दूसरे अंदाज़े: ' + r.alts.slice(1).map(a => a.t).join(' | ') : '';
-    await handle(KhataDialog.step(state, r.alts), r.alts[0].t);
+    $('hint').textContent = $('aiOn').checked ? 'समझ रहा हूँ...' : $('hint').textContent;
+    const ai = await askAi(r.alts);
+    if (conv) conv.turns.push({ ai: ai ? 'हाँ' : 'नहीं' });
+    $('hint').textContent = 'बटन दबाइए, फिर बोलिए।';
+    await handle(KhataDialog.step(state, r.alts, ai), r.alts[0].t);
   }
 
   $('mic').onclick = () => { try { synth.cancel(); } catch {} stopFlag = false; if (!conv) { state = null; } turn(); };
